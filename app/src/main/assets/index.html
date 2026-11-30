@@ -67,7 +67,7 @@ button.k:focus-visible{outline:3px solid #fff;outline-offset:1px}
 .mbar button:active{filter:brightness(1.3)}
 .mbar .stb{background:#0b7f86;font-size:20px}
 .mind{color:var(--op);margin-left:8px}
-.sheet.big2{max-height:94dvh;overflow-y:auto}
+.sheet.big2{max-height:94dvh;overflow-y:auto}.sheet.big2>*{flex:none}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:#2b3036;border-radius:10px;padding:3px}
 .seg button{border:0;background:none;color:var(--mute);font:600 16px Roboto,sans-serif;padding:10px;border-radius:8px}
 .seg button.on{background:#0b7f86;color:#fff}
@@ -79,6 +79,9 @@ button.k:focus-visible{outline:3px solid #fff;outline-offset:1px}
 .pair{display:flex;align-items:center;gap:6px;color:var(--mute)}
 .rrow{display:flex;align-items:center;gap:8px;font-size:16px;color:#cfd6dd}
 .rrow button{width:44px;height:40px;border:0;border-radius:8px;background:#353c44;color:#fff;font:700 22px Roboto,sans-serif}
+.ftf{display:flex;justify-content:space-between;font-size:16px;color:#cfd6dd;padding:2px 0}.ftf b{font:700 20px "Barlow Condensed","Roboto Condensed",sans-serif-condensed,sans-serif;color:#fff}
+.rrow[hidden]{display:none}.rrow input{width:64px;font:700 20px Roboto,sans-serif;background:#000;color:#fff;border:1px solid #4a525b;border-radius:8px;padding:6px;text-align:center}
+button.use{height:42px;border:0;border-radius:8px;background:#353c44;color:#fff;font:600 15px Roboto,sans-serif}
 .rrow b{min-width:34px;text-align:center;font:700 24px "Barlow Condensed","Roboto Condensed",sans-serif-condensed,sans-serif;color:#fff}
 .rrow .use{width:auto;padding:0 12px;font-size:15px;margin-left:auto}
 .sfig{position:relative;height:250px;background:#0e1013;border-radius:10px}
@@ -141,11 +144,15 @@ button.k:focus-visible{outline:3px solid #fff;outline-offset:1px}
   <h2>Stair calculator <span><button id="scls">Close</button></span></h2>
   <div class="seg" id="seg"><button data-t="s" class="on">Straight</button><button data-t="d">Dog-legged</button></div>
   <div class="flds">
-    <label>Floor to floor height<span class="pair"><input id="shf" inputmode="decimal" value="10"> ft <input id="shi" inputmode="decimal" value="6"> in</span></label>
-    <label>Max riser<span class="pair"><input id="smr" inputmode="decimal" value="6.75"> in</span></label>
+    <label>Clear height<span class="pair"><input id="shf" inputmode="decimal" value="10"> ft <input id="shi" inputmode="decimal" value="0"> in</span></label>
+    <label>Slab thickness<span class="pair"><input id="ssf" inputmode="decimal" value="1"> ft <input id="ssi" inputmode="decimal" value="0"> in</span></label>
+    <div class="ftf">Floor to floor <b id="sftf"></b></div>
+    <div class="seg" id="seg2"><button data-m="r" class="on">By riser height</button><button data-m="n">By no. of steps</button></div>
+    <label id="smrr">Max riser<span class="pair"><input id="smr" inputmode="decimal" value="6.75"> in</span></label>
     <label>Tread (going)<span class="pair"><input id="str" inputmode="decimal" value="10"> in</span></label>
     <label id="sldr" hidden>Mid landing depth<span class="pair"><input id="sld" inputmode="decimal" value="42"> in</span></label>
-    <div class="rrow">Risers <button id="srm">−</button><b id="srn">0</b><button id="srp">+</button><button class="use" id="suse">Use result as height</button></div>
+    <div class="rrow" id="snr" hidden>No. of steps (risers) <button id="srm">−</button><input id="ssn" inputmode="numeric" value="19"><button id="srp">+</button></div>
+    <button class="use" id="suse">Use calculator result as clear height</button>
   </div>
   <div class="sfig"><svg id="ssv"></svg></div>
   <div class="sout" id="sout"></div>
@@ -302,22 +309,22 @@ $('mr').onclick=()=>{
 };
 
 // stairs
-let sType='s',rOv=null;
+let sType='s',sMode='r';
 const sv=id=>parseFloat($(id).value)||0;
 function fmtIn(v){if(v>=12)return fmtLen(v);const t=Math.round(v*16),w=Math.floor(t/16),f=t%16;return `${w}${f?' '+fs(f):''}"`}
 function stairData(){
-  const H=sv('shf')*12+sv('shi'),MR=sv('smr')||6.75,T=sv('str')||10,L=sv('sld')||42;
+  const C=sv('shf')*12+sv('shi'),S=sv('ssf')*12+sv('ssi'),H=C+S,MR=sv('smr')||6.75,T=sv('str')||10,L=sv('sld')||42;
   if(H<=0)return null;
-  let n=rOv??Math.ceil(H/MR-1e-9);n=Math.max(2,Math.min(n,200));
+  let n=sMode==='r'?Math.ceil(H/MR-1e-9):Math.round(sv('ssn'));n=Math.max(2,Math.min(n||2,200));
   const r=H/n,n1=Math.ceil(n/2),n2=n-n1;
-  return {H,T,L,n,r,n1,n2,dog:sType==='d'};
+  return {H,C,S,T,L,n,r,n1,n2,dog:sType==='d'};
 }
 function stairs(){
-  const d=stairData();$('sldr').hidden=sType!=='d';
-  if(!d){$('sout').innerHTML='<span class="warn">Enter the floor-to-floor height.</span>';$('ssv').innerHTML='';$('srn').textContent='–';return}
-  $('srn').textContent=d.n;
+  const d=stairData();$('sldr').hidden=sType!=='d';$('smrr').hidden=sMode!=='r';$('snr').hidden=sMode!=='n';
+  if(!d){$('sout').innerHTML='<span class="warn">Enter the clear height and slab thickness.</span>';$('ssv').innerHTML='';$('sftf').textContent='–';return}
+  $('sftf').textContent=`${fmtLen(d.C)} + ${fmtLen(d.S)} = ${fmtLen(d.H)}`;
   const c=2*d.r+d.T,ang=Math.atan(d.r/d.T)*180/Math.PI;
-  const rows=[['Riser height',`${fmtIn(d.r)} (${n(d.r*25.4,0)} mm)`],['Tread / going',`${fmtIn(d.T)} (${n(d.T*25.4,0)} mm)`]];
+  const rows=[['Steps (risers)',`${d.n}`],['Riser height',`${fmtIn(d.r)} (${n(d.r*25.4,0)} mm)`],['Tread / going',`${fmtIn(d.T)} (${n(d.T*25.4,0)} mm)`]];
   if(d.dog){
     rows.push(['Flight 1',`${d.n1} risers · ${d.n1-1} treads · ${fmtLen((d.n1-1)*d.T)}`]);
     rows.push(['Flight 2',`${d.n2} risers · ${d.n2-1} treads · ${fmtLen((d.n2-1)*d.T)}`]);
@@ -351,14 +358,14 @@ function drawStair(d){
   if(!d.dog){
     const f=flight(0,0,d.n,1);
     g+=`<polygon points="${f.pts.join(' ')} ${P(f.x,0)}" fill="#1f4f63" stroke="${acc}" stroke-width="1.5"/>`;
-    g+=`<line x1="${bx+f.x*k}" y1="${by-d.H*k}" x2="${W-4}" y2="${by-d.H*k}" stroke="${ink}" stroke-width="3"/>`;
+    g+=`<rect x="${bx+f.x*k}" y="${by-d.H*k}" width="${W-4-bx-f.x*k}" height="${Math.max(3,d.S*k)}" fill="#6b7480"/>`;
   }else{
     const f1=flight(0,0,d.n1,1),lx=f1.x,ly=f1.y;
     g+=`<polygon points="${f1.pts.join(' ')} ${P(lx,0)}" fill="#1f4f63" stroke="${acc}" stroke-width="1.5"/>`;
     g+=`<rect x="${bx+lx*k}" y="${by-ly*k}" width="${d.L*k}" height="${Math.max(4,5*k)}" fill="#3a7f8c"/>`;
     const f2=flight(lx,ly,d.n2,-1);
     g+=`<polyline points="${f2.pts.join(' ')}" fill="none" stroke="#9fd8dc" stroke-width="1.5" stroke-dasharray="5 3"/>`;
-    g+=`<line x1="${bx}" y1="${by-d.H*k}" x2="${bx+f2.x*k}" y2="${by-d.H*k}" stroke="${ink}" stroke-width="3"/>`;
+    g+=`<rect x="${bx}" y="${by-d.H*k}" width="${Math.max(3,f2.x*k)}" height="${Math.max(3,d.S*k)}" fill="#6b7480"/>`;
     g+=`<text x="${bx+(lx+d.L/2)*k}" y="${by-ly*k-8}" fill="#9fd8dc" font-size="12" text-anchor="middle">Landing</text>`;
     g+=`<text x="${bx+(lx+d.L/2)*k}" y="${by-ly*k+22}" fill="${dim}" font-size="12" text-anchor="middle">${esc(fmtIn(d.L))}</text>`;
   }
@@ -373,15 +380,19 @@ function drawStair(d){
   g+=`<text x="${bx+gl*k/2}" y="${gy+14}" fill="${dim}" font-size="13" text-anchor="middle">${esc(fmtLen(gl))} going</text>`;
   // riser / tread callouts on first step
   g+=`<text x="${bx+gl*k-6}" y="${by-8}" fill="${ink}" font-size="12" text-anchor="end">R ${esc(fmtIn(d.r))} · T ${esc(fmtIn(d.T))}</text>`;
+  g+=`<text x="${d.dog?bx+6:W-6}" y="${by-d.H*k+d.S*k+14}" fill="#cfd6dd" font-size="11" text-anchor="${d.dog?'start':'end'}">slab ${esc(fmtLen(d.S))}</text>`;
   g+=`<text x="${W-6}" y="16" fill="${ink}" font-size="12" text-anchor="end">${d.n} risers${d.dog?` (${d.n1} + ${d.n2})`:''}</text>`;
   s.innerHTML=g;
 }
 const sro=new ResizeObserver(()=>{if($('stairs').classList.contains('show'))stairs()});sro.observe($('ssv'));
-['shf','shi','smr','str','sld'].forEach(id=>$(id).addEventListener('input',e=>{if(id!=='str'&&id!=='sld')rOv=null;stairs()}));
-$('srm').onclick=()=>{const d=stairData();if(d){rOv=Math.max(2,d.n-1);stairs()}};
-$('srp').onclick=()=>{const d=stairData();if(d){rOv=d.n+1;stairs()}};
+['shf','shi','ssf','ssi','smr','str','sld','ssn'].forEach(id=>$(id).addEventListener('input',stairs));
+$('srm').onclick=()=>{$('ssn').value=Math.max(2,Math.round(sv('ssn'))-1);stairs()};
+$('srp').onclick=()=>{$('ssn').value=Math.round(sv('ssn'))+1;stairs()};
+$('seg2').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;
+  if(b.dataset.m==='n'&&sMode==='r'){const d=stairData();if(d)$('ssn').value=d.n}
+  sMode=b.dataset.m;$('seg2').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));stairs()};
 $('seg').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;sType=b.dataset.t;$('seg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));stairs()};
-$('suse').onclick=()=>{const q=last&&last.p===1?last:(has()&&E.mode==='dim'?val():null);if(!q)return;const t=Math.abs(q.v);$('shf').value=Math.floor(t/12);$('shi').value=+(t%12).toFixed(4);rOv=null;stairs()};
+$('suse').onclick=()=>{const q=last&&last.p===1?last:(has()&&E.mode==='dim'?val():null);if(!q)return;const t=Math.abs(q.v);$('shf').value=Math.floor(t/12);$('shi').value=+(t%12).toFixed(4);stairs()};
 $('stb').onclick=()=>{$('stairs').classList.add('show');stairs()};
 $('scls').onclick=()=>$('stairs').classList.remove('show');
 $('stairs').onclick=e=>{if(e.target.id==='stairs')$('stairs').classList.remove('show')};
