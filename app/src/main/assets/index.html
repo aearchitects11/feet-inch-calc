@@ -86,7 +86,7 @@ button.use{height:42px;border:0;border-radius:8px;background:#353c44;color:#fff;
 .rrow .use{width:auto;padding:0 12px;font-size:15px;margin-left:auto}
 .sfig{position:relative;height:250px;background:#0e1013;border-radius:10px}
 .sfig svg{position:absolute;inset:0;width:100%;height:100%}
-.sout{display:grid;grid-template-columns:auto auto;gap:4px 14px;font-size:16px}
+.sout{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:16px}
 .sout span{color:var(--mute)}.sout b{text-align:right;font:700 19px "Barlow Condensed","Roboto Condensed",sans-serif-condensed,sans-serif;white-space:nowrap}
 .warn{grid-column:span 2;color:#ffb35c;font-size:14px}
 </style>
@@ -144,7 +144,7 @@ button.use{height:42px;border:0;border-radius:8px;background:#353c44;color:#fff;
   <h2>Stair calculator <span><button id="scls">Close</button></span></h2>
   <div class="seg" id="seg"><button data-t="s" class="on">Straight</button><button data-t="d">Dog-legged</button></div>
   <div class="flds">
-    <label>Clear height<span class="pair"><input id="shf" inputmode="decimal" value="10"> ft <input id="shi" inputmode="decimal" value="0"> in</span></label>
+    <label>Clear height<span class="pair"><input id="shf" inputmode="decimal" value="11"> ft <input id="shi" inputmode="decimal" value="0"> in</span></label>
     <label>Slab thickness<span class="pair"><input id="ssf" inputmode="decimal" value="1"> ft <input id="ssi" inputmode="decimal" value="0"> in</span></label>
     <div class="ftf">Floor to floor <b id="sftf"></b></div>
     <div class="seg" id="seg2"><button data-m="r" class="on">By riser height</button><button data-m="n">By no. of steps</button></div>
@@ -326,9 +326,9 @@ function stairs(){
   const c=2*d.r+d.T,ang=Math.atan(d.r/d.T)*180/Math.PI;
   const rows=[['Steps (risers)',`${d.n}`],['Riser height',`${fmtIn(d.r)} (${n(d.r*25.4,0)} mm)`],['Tread / going',`${fmtIn(d.T)} (${n(d.T*25.4,0)} mm)`]];
   if(d.dog){
-    rows.push(['Flight 1',`${d.n1} risers · ${d.n1-1} treads · ${fmtLen((d.n1-1)*d.T)}`]);
-    rows.push(['Flight 2',`${d.n2} risers · ${d.n2-1} treads · ${fmtLen((d.n2-1)*d.T)}`]);
-    rows.push(['Landing height',fmtLen(d.n1*d.r)]);
+    rows.push(['Flight 1 (steps 1–'+d.n1+')',`${d.n1} risers · ${fmtLen((d.n1-1)*d.T)} going`]);
+    rows.push(['Flight 2 (steps '+(d.n1+1)+'–'+d.n+')',`${d.n2} risers · ${fmtLen((d.n2-1)*d.T)} going`]);
+    rows.push(['Landing height from ground',fmtLen(d.n1*d.r)]);
     rows.push(['Stair hall length',fmtLen((d.n1-1)*d.T+d.L)]);
   }else{
     rows.push(['Treads',`${d.n-1}`]);
@@ -345,7 +345,7 @@ function stairs(){
 }
 function drawStair(d){
   const s=$('ssv'),W=s.clientWidth||340,Hp=s.clientHeight||250;
-  const X=d.dog?(d.n1-1)*d.T+d.L:(d.n-1)*d.T,padL=58,padR=d.dog?14:40,padT=22,padB=40;
+  const X=d.dog?(d.n1-1)*d.T+d.L:(d.n-1)*d.T,padL=58,padR=d.dog?40:40,padT=34,padB=40;
   const k=Math.min((W-padL-padR)/X,(Hp-padT-padB)/d.H),bx=padL,by=Hp-padB;
   const P=(x,y)=>`${(bx+x*k).toFixed(1)},${(by-y*k).toFixed(1)}`;
   function flight(x0,y0,cnt,dir){
@@ -354,10 +354,12 @@ function drawStair(d){
     return {pts,x,y};
   }
   let g='';
+  const badge=(x,y,t)=>`<circle cx="${x}" cy="${y}" r="10" fill="#f2a63a"/><text x="${x}" y="${y+4}" fill="#1a1200" font-size="11" font-weight="700" text-anchor="middle">${t}</text>`;
   const ink='#e8edf2',acc='#2fb3bb',dim='#f2a63a';
   if(!d.dog){
     const f=flight(0,0,d.n,1);
     g+=`<polygon points="${f.pts.join(' ')} ${P(f.x,0)}" fill="#1f4f63" stroke="${acc}" stroke-width="1.5"/>`;
+    g+=badge(bx+f.x*k+12,by-d.H*k-14,d.n);
     g+=`<rect x="${bx+f.x*k}" y="${by-d.H*k}" width="${W-4-bx-f.x*k}" height="${Math.max(3,d.S*k)}" fill="#6b7480"/>`;
   }else{
     const f1=flight(0,0,d.n1,1),lx=f1.x,ly=f1.y;
@@ -366,10 +368,16 @@ function drawStair(d){
     const f2=flight(lx,ly,d.n2,-1);
     g+=`<polyline points="${f2.pts.join(' ')}" fill="none" stroke="#9fd8dc" stroke-width="1.5" stroke-dasharray="5 3"/>`;
     g+=`<rect x="${bx}" y="${by-d.H*k}" width="${Math.max(3,f2.x*k)}" height="${Math.max(3,d.S*k)}" fill="#6b7480"/>`;
-    g+=`<text x="${bx+(lx+d.L/2)*k}" y="${by-ly*k-8}" fill="#9fd8dc" font-size="12" text-anchor="middle">Landing</text>`;
+    g+=`<text x="${bx+lx*k+22}" y="${by-ly*k-9}" fill="#9fd8dc" font-size="12">Landing</text>`;
+    const lhx=bx+(lx+d.L)*k+14;
+    g+=`<line x1="${lhx}" y1="${by}" x2="${lhx}" y2="${by-ly*k}" stroke="#9fd8dc" stroke-dasharray="3 3"/><line x1="${lhx-5}" y1="${by-ly*k}" x2="${lhx+5}" y2="${by-ly*k}" stroke="#9fd8dc"/>`;
+    g+=`<text transform="translate(${lhx+13},${by-ly*k/2}) rotate(-90)" fill="#9fd8dc" font-size="12" text-anchor="middle">${esc(fmtLen(ly))}</text>`;
+    g+=badge(bx+lx*k+10,by-ly*k-14,d.n1);
+    g+=badge(bx+f2.x*k+10,by-d.H*k-14,d.n);
     g+=`<text x="${bx+(lx+d.L/2)*k}" y="${by-ly*k+22}" fill="${dim}" font-size="12" text-anchor="middle">${esc(fmtIn(d.L))}</text>`;
   }
   g+=`<line x1="0" y1="${by}" x2="${W}" y2="${by}" stroke="${ink}" stroke-width="3"/>`;
+  g+=badge(bx+d.T*k/2,by-d.r*k-14,1);
   // height dimension
   const hx=padL-26;
   g+=`<line x1="${hx}" y1="${by}" x2="${hx}" y2="${by-d.H*k}" stroke="${dim}"/><line x1="${hx-6}" y1="${by}" x2="${hx+6}" y2="${by}" stroke="${dim}"/><line x1="${hx-6}" y1="${by-d.H*k}" x2="${hx+6}" y2="${by-d.H*k}" stroke="${dim}"/>`;
@@ -380,8 +388,7 @@ function drawStair(d){
   g+=`<text x="${bx+gl*k/2}" y="${gy+14}" fill="${dim}" font-size="13" text-anchor="middle">${esc(fmtLen(gl))} going</text>`;
   // riser / tread callouts on first step
   g+=`<text x="${bx+gl*k-6}" y="${by-8}" fill="${ink}" font-size="12" text-anchor="end">R ${esc(fmtIn(d.r))} · T ${esc(fmtIn(d.T))}</text>`;
-  g+=`<text x="${d.dog?bx+6:W-6}" y="${by-d.H*k+d.S*k+14}" fill="#cfd6dd" font-size="11" text-anchor="${d.dog?'start':'end'}">slab ${esc(fmtLen(d.S))}</text>`;
-  g+=`<text x="${W-6}" y="16" fill="${ink}" font-size="12" text-anchor="end">${d.n} risers${d.dog?` (${d.n1} + ${d.n2})`:''}</text>`;
+  if(!d.dog)g+=`<text x="${W-6}" y="${by-d.H*k+d.S*k+14}" fill="#cfd6dd" font-size="11" text-anchor="end">slab ${esc(fmtLen(d.S))}</text>`;
   s.innerHTML=g;
 }
 const sro=new ResizeObserver(()=>{if($('stairs').classList.contains('show'))stairs()});sro.observe($('ssv'));
