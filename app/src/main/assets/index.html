@@ -154,6 +154,7 @@ button.use{height:42px;border:0;border-radius:8px;background:#353c44;color:#fff;
     <label>Tread (going)<span class="pair"><input id="str" inputmode="decimal" value="10"> in</span></label>
     <label id="sldr" hidden>Mid landing depth<span class="pair"><input id="sld" inputmode="decimal" value="42"> in</span></label>
     <div class="rrow" id="snr" hidden>No. of steps (risers) <button id="srm">−</button><input id="ssn" inputmode="numeric" value="19"><button id="srp">+</button></div>
+    <div class="rrow" id="s1r" hidden>Steps to landing <button id="s1m">−</button><input id="s1n" inputmode="numeric"><button id="s1p">+</button><span id="s2t" style="margin-left:auto;color:var(--mute)"></span></div>
     <button class="use" id="suse">Use calculator result as clear height</button>
   </div>
   <div class="sfig"><svg id="ssv"></svg></div>
@@ -312,19 +313,20 @@ $('mr').onclick=()=>{
 };
 
 // stairs
-let sType='s',sMode='r';
+let sType='s',sMode='r',n1Ov=null;
 const sv=id=>parseFloat($(id).value)||0;
 function fmtIn(v){if(v>=12)return fmtLen(v);const t=Math.round(v*16),w=Math.floor(t/16),f=t%16;return `${w}${f?' '+fs(f):''}"`}
 function stairData(){
   const C=sv('shf')*12+sv('shi'),S=sv('ssf')*12+sv('ssi'),H=C+S,MR=sv('smr')||6.75,T=sv('str')||10,L=sv('sld')||42;
   if(H<=0)return null;
   let n=sMode==='r'?Math.ceil(H/MR-1e-9):Math.round(sv('ssn'));n=Math.max(2,Math.min(n||2,200));
-  const r=H/n,n1=Math.ceil(n/2),n2=n-n1;
+  const r=H/n,n1=n1Ov==null?Math.ceil(n/2):Math.max(1,Math.min(n-1,n1Ov)),n2=n-n1;
   return {H,C,S,T,L,n,r,n1,n2,dog:sType==='d'};
 }
 function stairs(){
-  const d=stairData();$('sldr').hidden=sType!=='d';$('smrr').hidden=sMode!=='r';$('snr').hidden=sMode!=='n';
+  const d=stairData();$('sldr').hidden=sType!=='d';$('smrr').hidden=sMode!=='r';$('snr').hidden=sMode!=='n';$('s1r').hidden=sType!=='d';
   if(!d){$('sout').innerHTML='<span class="warn">Enter the clear height and slab thickness.</span>';$('ssv').innerHTML='';$('sftf').textContent='–';return}
+  if(document.activeElement!==$('s1n'))$('s1n').value=d.n1;$('s2t').textContent=`${d.n2} after`;
   $('sftf').textContent=`${fmtLen(d.C)} + ${fmtLen(d.S)} = ${fmtLen(d.H)}`;
   const c=2*d.r+d.T,ang=Math.atan(d.r/d.T)*180/Math.PI;
   const both=v=>{const t=Math.round(v*16),w=Math.floor(t/16),f=t%16,fr=`${w}${f?' '+fs(f):''}"`;return Math.abs(v-Math.round(v))<1e-6?fr:`${fr} (${n(v,2)}")`};
@@ -397,6 +399,9 @@ function drawStair(d){
 }
 const sro=new ResizeObserver(()=>{if($('stairs').classList.contains('show'))stairs()});sro.observe($('ssv'));
 ['shf','shi','ssf','ssi','smr','str','sld','ssn'].forEach(id=>$(id).addEventListener('input',stairs));
+$('s1n').addEventListener('input',()=>{const v=Math.round(sv('s1n'));if(v>0){n1Ov=v;stairs()}});
+$('s1m').onclick=()=>{const d=stairData();if(d){n1Ov=Math.max(1,d.n1-1);stairs()}};
+$('s1p').onclick=()=>{const d=stairData();if(d){n1Ov=Math.min(d.n-1,d.n1+1);stairs()}};
 $('srm').onclick=()=>{$('ssn').value=Math.max(2,Math.round(sv('ssn'))-1);stairs()};
 $('srp').onclick=()=>{$('ssn').value=Math.round(sv('ssn'))+1;stairs()};
 $('seg2').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;
