@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Feet Inch Calculator</title>
+<style>
+/* VOICE: a sturdy site tool, big keys, no fuss
+   IDEA: a builder's calculator — feet pad, inch pad, fraction strip like a tape
+   PICTURE: the live result panel, large, at the top
+   COLOUR and TYPE: dark slate body, blue feet, green inches, orange operators; Barlow Condensed numerals
+   LAYOUT: result, entry line, then three columns: feet | inches+ops | fractions */
+:root{color-scheme:dark;--bg:#22262b;--panel:#15181c;--ink:#f3f5f7;--mute:#9aa3ad;
+--ft:#2a7fd0;--ftd:#1f63a6;--in:#3da64a;--ind:#2d8239;--fr:#2f6b37;--frh:#3f8f4a;--op:#f2a63a;--opd:#d88a1f;--red:#d24b4b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.3 Roboto,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+.app{height:100dvh;display:flex;flex-direction:column;gap:6px;padding:8px;max-width:560px;margin:0 auto}
+.res{background:var(--panel);border-radius:12px;padding:10px 14px;min-height:128px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;position:relative}
+.res .tag{position:absolute;top:8px;left:14px;font-size:13px;color:var(--mute)}
+.res .met{position:absolute;top:4px;right:8px;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);background:none;border:0;padding:6px}
+.sw{width:38px;height:22px;border-radius:11px;background:#444b53;position:relative;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#ddd;transition:.2s}
+.met.on .sw{background:var(--in)}.met.on .sw::after{left:19px}
+.expr{font:600 18px "Barlow Condensed","Roboto Condensed",sans-serif-condensed,sans-serif;color:var(--mute);text-align:right;min-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big{font:700 clamp(34px,11vw,52px)/1.05 "Barlow Condensed","Roboto Condensed",sans-serif-condensed,sans-serif;text-align:right;white-space:nowrap;overflow-x:auto}
+.big.err{color:var(--red);font-size:26px}
+.conv{font:500 15px "Barlow Condensed","Roboto Condensed",sans-serif-condensed,sans-serif;color:#cfd6dd;text-align:right;min-height:19px}
+.entry{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:12px;padding:6px 8px}
+.ebox{font:700 30px/1 "Barlow Condensed","Roboto Condensed",sans-serif-condensed,sans-serif;padding:6px 12px;border:2px solid #6b7480;border-radius:8px;background:#000;white-space:nowrap;overflow:hidden;flex:1;max-width:max-content}
+.ebox .ft{color:#7fbdf5}.ebox .in{color:#8fdc98}.ebox .nm{color:var(--op)}
+.entry .sp{flex:1}
+.clr{font:600 20px Roboto,sans-serif;color:var(--ink);background:#2b3036;border:1px solid #3b424a;border-radius:8px;padding:8px 14px}
+.main{flex:1;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,3fr) minmax(0,1.15fr);gap:6px;min-height:0}
+.col{display:flex;flex-direction:column;gap:6px;min-height:0}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:5px;flex:4}
+.lbl{font:700 22px "Barlow Condensed","Roboto Condensed",sans-serif-condensed,sans-serif;padding:0 10px;border-radius:6px;align-self:flex-start}
+.lft{background:var(--ft)}.lin{background:var(--in)}
+.low{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:5px;flex:4}
+button.k{border:0;border-radius:9px;color:#fff;font:700 clamp(24px,7.5vw,36px)/1 "Barlow Condensed","Roboto Condensed",sans-serif-condensed,sans-serif;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25);touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
+button.k:active{transform:translateY(2px);filter:brightness(1.15);box-shadow:none}
+button.k:focus-visible{outline:3px solid #fff;outline-offset:1px}
+.k small{font:600 12px Roboto,sans-serif;opacity:.8}
+.f{background:var(--ft)}.f.s{background:var(--ftd)}
+.i{background:var(--in)}.i.s{background:var(--ind)}
+.o{background:var(--op);color:#2a1a00!important}.o.on{outline:3px solid #fff;outline-offset:-3px}
+.eq{grid-column:span 2}
+.d{background:#15181c;font-size:19px!important;font-family:Barlow,sans-serif!important}
+.ac{background:var(--red);font-size:22px!important;font-family:Barlow,sans-serif!important}
+.frs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:5px;scrollbar-width:none}
+.frs::-webkit-scrollbar{display:none}
+.frs .k{flex:none;height:clamp(46px,7.2vh,62px);background:var(--fr);font-size:clamp(20px,6vw,28px)}
+.frs .k.m{background:var(--frh)}.frs .k.sel{outline:3px solid #fff;outline-offset:-3px}
+.frs .k.bk{background:var(--in);font-size:22px}
+.cnt{background:#fff;color:#000;border-radius:5px;padding:0 6px;font-size:15px;margin-right:4px}
+.tape{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.tape.show{display:flex}
+.sheet{background:var(--panel);width:100%;max-width:560px;max-height:75dvh;border-radius:16px 16px 0 0;padding:14px 16px 20px;display:flex;flex-direction:column;gap:10px}
+.sheet h2{margin:0;font:700 24px "Barlow Condensed","Roboto Condensed",sans-serif-condensed,sans-serif;display:flex;justify-content:space-between;align-items:center}
+.sheet h2 button{font:600 15px Roboto,sans-serif;background:#2b3036;color:var(--ink);border:0;border-radius:8px;padding:10px 14px}
+.list{overflow-y:auto;font:600 20px "Barlow Condensed","Roboto Condensed",sans-serif-condensed,sans-serif}
+.list div{padding:8px 4px;border-bottom:1px solid #2b3036;display:flex;justify-content:space-between;gap:10px}
+.list div b{color:var(--op)}.list .note{color:var(--mute);font:500 16px Roboto,sans-serif;border:0}
+.list div span{white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="res">
+    <span class="tag">Feet &amp; Inches</span>
+    <button class="met" id="met" aria-pressed="false">Metric <span class="sw"></span></button>
+    <div class="expr" id="expr"></div>
+    <div class="big" id="big">0' 0"</div>
+    <div class="conv" id="conv"></div>
+  </div>
+  <div class="entry">
+    <div class="ebox" id="ebox"></div><span class="sp"></span>
+    <button class="clr" id="ce">Clear</button>
+  </div>
+  <div class="main">
+    <div class="col">
+      <div class="pad" id="fpad"></div>
+      <span class="lbl lft">Feet</span>
+      <div class="low">
+        <button class="k d" id="hist"><span><span class="cnt" id="cnt">0</span>Review</span></button>
+        <button class="k d" id="neg">+/−</button>
+        <button class="k d" id="mem"><span>Last</span><small>use result</small></button>
+        <button class="k d" id="copy">Copy</button>
+        <button class="k ac" id="ac" style="grid-column:span 2">All clear</button>
+      </div>
+    </div>
+    <div class="col">
+      <div class="pad" id="ipad"></div>
+      <span class="lbl lin">Inches</span>
+      <div class="low">
+        <button class="k o" data-op="+">+</button>
+        <button class="k o" data-op="-">−</button>
+        <button class="k o" data-op="*n">×<small>Number</small></button>
+        <button class="k o" data-op="/n">÷<small>Number</small></button>
+        <button class="k o" data-op="*d">×d<small>Dimension</small></button>
+        <button class="k o" data-op="/d">÷d<small>Dimension</small></button>
+        <button class="k o eq" id="eq">=</button>
+      </div>
+    </div>
+    <div class="col"><div class="frs" id="frs"></div></div>
+  </div>
+</div>
+<div class="tape" id="tape"><div class="sheet">
+  <h2>Review <span><button id="tclr">Clear list</button> <button id="tcls">Close</button></span></h2>
+  <div class="list" id="list"></div>
+</div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const SYM={'+':'+','-':'−','*n':'×','/n':'÷','*d':'×','/d':'÷'};
+let E,acc=null,op=null,last=null,metric=false,tape=[],shown=null,fresh=false;
+function newEntry(mode){E={mode:mode||'dim',ft:'',inch:'',frac:0,num:'',neg:false}}
+newEntry();
+try{tape=JSON.parse(localStorage.getItem('fic_tape')||'[]');metric=localStorage.getItem('fic_met')==='1'}catch(e){}
+const save=()=>{try{localStorage.setItem('fic_tape',JSON.stringify(tape.slice(-200)));localStorage.setItem('fic_met',metric?'1':'0')}catch(e){}};
+
+// build pads
+const keys=['1','2','3','4','5','6','7','8','9','0','.','←'];
+$('fpad').innerHTML=keys.map(k=>`<button class="k f${k==='.'||k==='←'?' s':''}" data-p="f" data-k="${k}">${k}</button>`).join('');
+$('ipad').innerHTML=keys.map(k=>`<button class="k i${k==='.'||k==='←'?' s':''}" data-p="i" data-k="${k}">${k}</button>`).join('');
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const fs=n=>{const g=gcd(n,16);return `${n/g}/${16/g}`};
+const FR=[8,4,12,2,6,10,14,1,3,5,7,9,11,13,15];
+$('frs').innerHTML=`<button class="k bk" data-fr="0">←<small>(Frac)</small></button>`+FR.map(n=>`<button class="k${n%2?'':' m'}" data-fr="${n}">${fs(n)}</button>`).join('');
+
+// formatting
+function fmtLen(v){
+  let t=Math.round(Math.abs(v)*16), s=v<0&&t?'-':'';
+  const ft=Math.floor(t/192); t-=ft*192; const inch=Math.floor(t/16), fr=t%16;
+  return `${s}${ft}' ${inch}${fr?' '+fs(fr):''}"`;
+}
+const n=(x,d)=>(+x.toFixed(d)).toLocaleString('en-US',{maximumFractionDigits:d});
+function fmt(q){
+  if(q.p===1) return fmtLen(q.v);
+  if(q.p===0) return n(q.v,4);
+  if(q.p===2) return n(q.v/144,3)+' sq ft';
+  if(q.p===3) return n(q.v/1728,3)+' cu ft';
+  return n(q.v,4)+' in^'+q.p;
+}
+function conv(q){
+  if(q.p===1){const s=`${n(q.v/12,4)} ft · ${n(q.v,3)} in`;return metric?`${s} · ${n(q.v*25.4,1)} mm · ${n(q.v*.0254,3)} m`:s}
+  if(q.p===2){const s=`${n(q.v,2)} sq in`;return metric?`${s} · ${n(q.v*.00064516,3)} m²`:s}
+  if(q.p===3) return metric?`${n(q.v*1.6387064e-5,4)} m³`:`${n(q.v,1)} cu in`;
+  return '';
+}
+const has=()=>E.mode==='num'?E.num!=='':(E.ft!==''||E.inch!==''||E.frac>0);
+function val(){
+  if(E.mode==='num') return {v:(parseFloat(E.num)||0)*(E.neg?-1:1),p:0};
+  const v=(parseFloat(E.ft)||0)*12+(parseFloat(E.inch)||0)+E.frac/16;
+  return {v:E.neg?-v:v,p:1};
+}
+function entryHTML(){
+  if(E.mode==='num') return `<span class="nm">${SYM[op]||''} ${E.neg?'-':''}${E.num||'0'}</span>`;
+  return `<span class="ft">${E.neg?'-':''}${E.ft||'0'}'</span> <span class="in">${E.inch||'0'}${E.frac?' '+fs(E.frac):''}"</span>`;
+}
+function apply(a,o,b){
+  if(o==='+'||o==='-'){
+    if(a.p!==b.p) throw 'Units don’t match';
+    return {v:o==='+'?a.v+b.v:a.v-b.v,p:a.p};
+  }
+  if(o==='*n'||o==='*d') return {v:a.v*b.v,p:a.p+b.p};
+  if(b.v===0) throw 'Cannot divide by zero';
+  return {v:a.v/b.v,p:a.p-b.p};
+}
+function render(){
+  $('ebox').innerHTML=entryHTML();
+  const big=$('big');big.classList.remove('err');
+  if(shown&&shown.err){big.textContent=shown.err;big.classList.add('err');$('conv').textContent=''}
+  else{const q=shown||(has()?val():{v:0,p:1});big.textContent=fmt(q);$('conv').textContent=conv(q)}
+  $('expr').textContent=acc?`${fmt(acc)} ${SYM[op]||''}`:'';
+  document.querySelectorAll('[data-op]').forEach(b=>b.classList.toggle('on',b.dataset.op===op));
+  document.querySelectorAll('[data-fr]').forEach(b=>b.classList.toggle('sel',+b.dataset.fr===E.frac&&E.frac>0));
+  $('cnt').textContent=tape.filter(t=>t.r).length;
+  $('met').classList.toggle('on',metric);$('met').setAttribute('aria-pressed',metric);
+}
+const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
+function startFresh(){if(fresh){fresh=false;shown=null}}
+
+function digit(p,k){
+  startFresh();
+  if(E.mode==='num'){
+    if(k==='←')E.num=E.num.slice(0,-1);
+    else if(k==='.'){if(!E.num.includes('.'))E.num=(E.num||'0')+'.'}
+    else if(E.num.length<10)E.num=E.num==='0'?k:E.num+k;
+  }else{
+    const f=p==='f'?'ft':'inch';let s=E[f];
+    if(k==='←'){if(p==='i'&&s===''&&E.frac)E.frac=0;else s=s.slice(0,-1)}
+    else if(k==='.'){if(!s.includes('.'))s=(s||'0')+'.'}
+    else if(s.length<(p==='f'?6:5))s=s==='0'?k:s+k;
+    E[f]=s;
+  }
+  shown=null;render();
+}
+function press(o){
+  startFresh();
+  try{
+    if(has()){
+      const b=val();
+      if(acc&&op){acc=apply(acc,op,b);tape.push({l:`${SYM[op]} ${fmt(b)}`})}
+      else{acc=b;tape.push({l:fmt(b),s:1})}
+    }else if(!acc&&last){acc=last;tape.push({l:fmt(last),s:1})}
+    if(!acc)return;
+    op=o;newEntry(o==='*n'||o==='/n'?'num':'dim');shown=acc;
+  }catch(e){fail(e)}
+  save();render();
+}
+function equals(){
+  if(!acc||!op){if(has()){last=val();shown=last;fresh=true;newEntry();render()}return}
+  try{
+    if(has()){const b=val();acc=apply(acc,op,b);tape.push({l:`${SYM[op]} ${fmt(b)}`})}
+    last=acc;shown=acc;tape.push({l:'= '+fmt(acc),r:1,c:conv(acc)});
+    acc=null;op=null;fresh=true;newEntry();
+  }catch(e){fail(e)}
+  save();render();
+}
+function fail(msg){shown={err:msg};acc=null;op=null;fresh=true;newEntry();tape.push({l:'— '+msg})}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;buzz();
+  if(b.dataset.p)return digit(b.dataset.p,b.dataset.k);
+  if(b.dataset.op)return press(b.dataset.op);
+  if(b.dataset.fr!==undefined){startFresh();if(E.mode==='dim'){E.frac=+b.dataset.fr}shown=null;return render()}
+});
+$('eq').onclick=equals;
+$('ce').onclick=()=>{newEntry(E.mode);shown=fresh?null:(acc||null);fresh=false;render()};
+$('ac').onclick=()=>{acc=null;op=null;shown=null;fresh=false;newEntry();render()};
+$('neg').onclick=()=>{startFresh();E.neg=!E.neg;shown=null;render()};
+$('mem').onclick=()=>{if(!last||last.p!==1||E.mode!=='dim')return;startFresh();
+  let t=Math.round(Math.abs(last.v)*16);const ft=Math.floor(t/192);t-=ft*192;
+  newEntry('dim');E.neg=last.v<0;E.ft=String(ft);E.inch=String(Math.floor(t/16));E.frac=t%16;shown=null;render()};
+$('copy').onclick=()=>{const t=$('big').textContent;try{navigator.clipboard.writeText(t).then(()=>flash('Copied'),()=>flash('Copy blocked'))}catch(e){flash('Copy blocked')}};
+function flash(m){const c=$('copy');c.textContent=m;setTimeout(()=>c.textContent='Copy',1100)}
+$('met').onclick=()=>{metric=!metric;save();render()};
+function showTape(){
+  const L=$('list');
+  L.innerHTML=tape.length?tape.map(t=>`<div><span>${t.r?'<b>'+esc(t.l)+'</b>':esc(t.l)}</span><span style="color:var(--mute);font-size:15px">${esc(t.c||'')}</span></div>`).join(''):'<div class="note">No calculations yet.</div>';
+  $('tape').classList.add('show');L.scrollTop=L.scrollHeight;
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('hist').onclick=showTape;
+$('tcls').onclick=()=>$('tape').classList.remove('show');
+$('tape').onclick=e=>{if(e.target.id==='tape')$('tape').classList.remove('show')};
+$('tclr').onclick=()=>{tape=[];save();showTape();render()};
+window.__back=()=>{const t=$('tape');if(t.classList.contains('show')){t.classList.remove('show');return true}return false};
+render();
+}
+</script>
+</body>
+</html>
