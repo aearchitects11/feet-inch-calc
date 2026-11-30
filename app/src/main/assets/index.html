@@ -327,7 +327,8 @@ function stairs(){
   if(!d){$('sout').innerHTML='<span class="warn">Enter the clear height and slab thickness.</span>';$('ssv').innerHTML='';$('sftf').textContent='–';return}
   $('sftf').textContent=`${fmtLen(d.C)} + ${fmtLen(d.S)} = ${fmtLen(d.H)}`;
   const c=2*d.r+d.T,ang=Math.atan(d.r/d.T)*180/Math.PI;
-  const rows=[['Steps (risers)',`${d.n}`],['Riser height',`${fmtIn(d.r)} (${n(d.r*25.4,0)} mm)`],['Tread / going',`${fmtIn(d.T)} (${n(d.T*25.4,0)} mm)`]];
+  const both=v=>{const t=Math.round(v*16),w=Math.floor(t/16),f=t%16,fr=`${w}${f?' '+fs(f):''}"`;return Math.abs(v-Math.round(v))<1e-6?fr:`${fr} (${n(v,2)}")`};
+  const rows=[['Steps (risers)',`${d.n}`],['Riser height',both(d.r)],['Tread / going',both(d.T)]];
   if(d.dog){
     rows.push(['Flight 1 (steps 1–'+d.n1+')',`${d.n1} risers · ${fmtLen((d.n1-1)*d.T)} going`]);
     rows.push(['Flight 2 (steps '+(d.n1+1)+'–'+d.n+')',`${d.n2} risers · ${fmtLen((d.n2-1)*d.T)} going`]);
@@ -337,11 +338,11 @@ function stairs(){
     rows.push(['Treads',`${d.n-1}`]);
     rows.push(['Total going',fmtLen((d.n-1)*d.T)]);
   }
-  rows.push(['Pitch',`${n(ang,1)}°`],['2R + T',`${n(c,2)}" (${n(c*25.4,0)} mm) ${c>=21.65&&c<=27.56?'✓':''}`]);
+  rows.push(['Pitch',`${n(ang,1)}°`],['2R + T',`${both(c)} ${c>=21.65&&c<=27.56?'✓':''}`]);
   let w='';
   if(d.r>7.5)w+='<span class="warn">Riser is over 7½" — steep. Add risers.</span>';
   if(d.r<5.5)w+='<span class="warn">Riser is under 5½" — too shallow.</span>';
-  if(c<21.65||c>27.56)w+='<span class="warn">2R + T outside the 550–700 mm comfortable range.</span>';
+  if(c<21.65||c>27.56)w+='<span class="warn">2R + T outside the comfortable range (21 5/8" to 27 1/2").</span>';
   if(d.T<9)w+='<span class="warn">Tread under 9" is tight for residential use.</span>';
   $('sout').innerHTML=rows.map(([a,b])=>`<span>${a}</span><b>${esc(b)}</b>`).join('')+w;
   drawStair(d);
