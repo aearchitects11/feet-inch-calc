@@ -45,7 +45,7 @@ button.k:focus-visible{outline:3px solid #fff;outline-offset:1px}
 .i{background:var(--in)}.i.s{background:var(--ind)}
 .o{background:var(--op);color:#2a1a00!important}.o.on{outline:3px solid #fff;outline-offset:-3px}
 .eq{grid-column:span 2}
-.d{background:#15181c;font-size:19px!important;font-family:Barlow,sans-serif!important}
+.d{background:#15181c;font-size:17px!important;font-family:Barlow,sans-serif!important}
 .ac{background:var(--red);font-size:22px!important;font-family:Barlow,sans-serif!important}
 .frs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:5px;scrollbar-width:none}
 .frs::-webkit-scrollbar{display:none}
@@ -62,12 +62,36 @@ button.k:focus-visible{outline:3px solid #fff;outline-offset:1px}
 .list div{padding:8px 4px;border-bottom:1px solid #2b3036;display:flex;justify-content:space-between;gap:10px}
 .list div b{color:var(--op)}.list .note{color:var(--mute);font:500 16px Roboto,sans-serif;border:0}
 .list div span{white-space:nowrap}
+.mbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.7fr);gap:5px}
+.mbar button{height:42px;border:0;border-radius:8px;background:#353c44;color:#fff;font:700 19px "Barlow Condensed","Roboto Condensed",sans-serif-condensed,sans-serif}
+.mbar button:active{filter:brightness(1.3)}
+.mbar .stb{background:#0b7f86;font-size:20px}
+.mind{color:var(--op);margin-left:8px}
+.sheet.big2{max-height:94dvh;overflow-y:auto}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#2b3036;border-radius:10px;padding:3px}
+.seg button{border:0;background:none;color:var(--mute);font:600 16px Roboto,sans-serif;padding:10px;border-radius:8px}
+.seg button.on{background:#0b7f86;color:#fff}
+.flds{display:grid;gap:8px}
+.flds label[hidden]{display:none}
+.flds label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:16px;color:#cfd6dd}
+.flds input{width:70px;font:600 18px Roboto,sans-serif;background:#000;color:#fff;border:1px solid #4a525b;border-radius:8px;padding:8px;text-align:right}
+.flds input:focus{outline:2px solid #0b7f86}
+.pair{display:flex;align-items:center;gap:6px;color:var(--mute)}
+.rrow{display:flex;align-items:center;gap:8px;font-size:16px;color:#cfd6dd}
+.rrow button{width:44px;height:40px;border:0;border-radius:8px;background:#353c44;color:#fff;font:700 22px Roboto,sans-serif}
+.rrow b{min-width:34px;text-align:center;font:700 24px "Barlow Condensed","Roboto Condensed",sans-serif-condensed,sans-serif;color:#fff}
+.rrow .use{width:auto;padding:0 12px;font-size:15px;margin-left:auto}
+.sfig{position:relative;height:250px;background:#0e1013;border-radius:10px}
+.sfig svg{position:absolute;inset:0;width:100%;height:100%}
+.sout{display:grid;grid-template-columns:auto auto;gap:4px 14px;font-size:16px}
+.sout span{color:var(--mute)}.sout b{text-align:right;font:700 19px "Barlow Condensed","Roboto Condensed",sans-serif-condensed,sans-serif;white-space:nowrap}
+.warn{grid-column:span 2;color:#ffb35c;font-size:14px}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="res">
-    <span class="tag">Feet &amp; Inches</span>
+    <span class="tag">Feet &amp; Inches<span class="mind" id="mind"></span></span>
     <button class="met" id="met" aria-pressed="false">Metric <span class="sw"></span></button>
     <div class="expr" id="expr"></div>
     <div class="big" id="big">0' 0"</div>
@@ -76,6 +100,10 @@ button.k:focus-visible{outline:3px solid #fff;outline-offset:1px}
   <div class="entry">
     <div class="ebox" id="ebox"></div><span class="sp"></span>
     <button class="clr" id="ce">Clear</button>
+  </div>
+  <div class="mbar">
+    <button id="mc">MC</button><button id="mr">MR</button><button id="mp">M+</button><button id="mm">M−</button>
+    <button class="stb" id="stb">Stairs</button>
   </div>
   <div class="main">
     <div class="col">
@@ -108,6 +136,19 @@ button.k:focus-visible{outline:3px solid #fff;outline-offset:1px}
 <div class="tape" id="tape"><div class="sheet">
   <h2>Review <span><button id="tclr">Clear list</button> <button id="tcls">Close</button></span></h2>
   <div class="list" id="list"></div>
+</div></div>
+<div class="tape" id="stairs"><div class="sheet big2">
+  <h2>Stair calculator <span><button id="scls">Close</button></span></h2>
+  <div class="seg" id="seg"><button data-t="s" class="on">Straight</button><button data-t="d">Dog-legged</button></div>
+  <div class="flds">
+    <label>Floor to floor height<span class="pair"><input id="shf" inputmode="decimal" value="10"> ft <input id="shi" inputmode="decimal" value="6"> in</span></label>
+    <label>Max riser<span class="pair"><input id="smr" inputmode="decimal" value="6.75"> in</span></label>
+    <label>Tread (going)<span class="pair"><input id="str" inputmode="decimal" value="10"> in</span></label>
+    <label id="sldr" hidden>Mid landing depth<span class="pair"><input id="sld" inputmode="decimal" value="42"> in</span></label>
+    <div class="rrow">Risers <button id="srm">−</button><b id="srn">0</b><button id="srp">+</button><button class="use" id="suse">Use result as height</button></div>
+  </div>
+  <div class="sfig"><svg id="ssv"></svg></div>
+  <div class="sout" id="sout"></div>
 </div></div>
 <script>
 {
@@ -176,6 +217,7 @@ function render(){
   document.querySelectorAll('[data-op]').forEach(b=>b.classList.toggle('on',b.dataset.op===op));
   document.querySelectorAll('[data-fr]').forEach(b=>b.classList.toggle('sel',+b.dataset.fr===E.frac&&E.frac>0));
   $('cnt').textContent=tape.filter(t=>t.r).length;
+  $('mind').textContent=mem?'M  '+fmt(mem):'';
   $('met').classList.toggle('on',metric);$('met').setAttribute('aria-pressed',metric);
 }
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
@@ -230,9 +272,119 @@ $('eq').onclick=equals;
 $('ce').onclick=()=>{newEntry(E.mode);shown=fresh?null:(acc||null);fresh=false;render()};
 $('ac').onclick=()=>{acc=null;op=null;shown=null;fresh=false;newEntry();render()};
 $('neg').onclick=()=>{startFresh();E.neg=!E.neg;shown=null;render()};
-$('mem').onclick=()=>{if(!last||last.p!==1||E.mode!=='dim')return;startFresh();
-  let t=Math.round(Math.abs(last.v)*16);const ft=Math.floor(t/192);t-=ft*192;
-  newEntry('dim');E.neg=last.v<0;E.ft=String(ft);E.inch=String(Math.floor(t/16));E.frac=t%16;shown=null;render()};
+function loadLen(q){
+  startFresh();let t=Math.round(Math.abs(q.v)*16);const ft=Math.floor(t/192);t-=ft*192;
+  newEntry('dim');E.neg=q.v<0;E.ft=String(ft);E.inch=String(Math.floor(t/16));E.frac=t%16;shown=null;render();
+}
+$('mem').onclick=()=>{if(!last||last.p!==1||E.mode!=='dim')return;loadLen(last)};
+
+// memory
+let mem=null;
+try{mem=JSON.parse(localStorage.getItem('fic_mem')||'null')}catch(e){}
+const saveMem=()=>{try{localStorage.setItem('fic_mem',JSON.stringify(mem))}catch(e){}};
+const cur=()=>has()?val():(shown&&!shown.err?shown:null);
+function memAdd(sign){
+  const q=cur();if(!q)return;
+  if(mem&&mem.p!==q.p){shown={err:'Units don’t match memory'};fresh=true;render();return}
+  mem=mem?{v:mem.v+sign*q.v,p:mem.p}:{v:sign*q.v,p:q.p};
+  tape.push({l:`M${sign>0?'+':'−'} ${fmt(q)}`});saveMem();save();
+  if(!acc){last=q;shown=q;fresh=true;newEntry()}
+  render();
+}
+$('mp').onclick=()=>memAdd(1);
+$('mm').onclick=()=>memAdd(-1);
+$('mc').onclick=()=>{mem=null;saveMem();render()};
+$('mr').onclick=()=>{
+  if(!mem)return;
+  if(mem.p===1&&E.mode==='dim')return loadLen(mem);
+  if(mem.p===0&&E.mode==='num'){startFresh();E.num=String(+mem.v.toFixed(6));E.neg=false;shown=null;return render()}
+  if(!op){last=mem;shown=mem;fresh=true;newEntry();render()}
+};
+
+// stairs
+let sType='s',rOv=null;
+const sv=id=>parseFloat($(id).value)||0;
+function fmtIn(v){if(v>=12)return fmtLen(v);const t=Math.round(v*16),w=Math.floor(t/16),f=t%16;return `${w}${f?' '+fs(f):''}"`}
+function stairData(){
+  const H=sv('shf')*12+sv('shi'),MR=sv('smr')||6.75,T=sv('str')||10,L=sv('sld')||42;
+  if(H<=0)return null;
+  let n=rOv??Math.ceil(H/MR-1e-9);n=Math.max(2,Math.min(n,200));
+  const r=H/n,n1=Math.ceil(n/2),n2=n-n1;
+  return {H,T,L,n,r,n1,n2,dog:sType==='d'};
+}
+function stairs(){
+  const d=stairData();$('sldr').hidden=sType!=='d';
+  if(!d){$('sout').innerHTML='<span class="warn">Enter the floor-to-floor height.</span>';$('ssv').innerHTML='';$('srn').textContent='–';return}
+  $('srn').textContent=d.n;
+  const c=2*d.r+d.T,ang=Math.atan(d.r/d.T)*180/Math.PI;
+  const rows=[['Riser height',`${fmtIn(d.r)} (${n(d.r*25.4,0)} mm)`],['Tread / going',`${fmtIn(d.T)} (${n(d.T*25.4,0)} mm)`]];
+  if(d.dog){
+    rows.push(['Flight 1',`${d.n1} risers · ${d.n1-1} treads · ${fmtLen((d.n1-1)*d.T)}`]);
+    rows.push(['Flight 2',`${d.n2} risers · ${d.n2-1} treads · ${fmtLen((d.n2-1)*d.T)}`]);
+    rows.push(['Landing height',fmtLen(d.n1*d.r)]);
+    rows.push(['Stair hall length',fmtLen((d.n1-1)*d.T+d.L)]);
+  }else{
+    rows.push(['Treads',`${d.n-1}`]);
+    rows.push(['Total going',fmtLen((d.n-1)*d.T)]);
+  }
+  rows.push(['Pitch',`${n(ang,1)}°`],['2R + T',`${n(c,2)}" (${n(c*25.4,0)} mm) ${c>=21.65&&c<=27.56?'✓':''}`]);
+  let w='';
+  if(d.r>7.5)w+='<span class="warn">Riser is over 7½" — steep. Add risers.</span>';
+  if(d.r<5.5)w+='<span class="warn">Riser is under 5½" — too shallow.</span>';
+  if(c<21.65||c>27.56)w+='<span class="warn">2R + T outside the 550–700 mm comfortable range.</span>';
+  if(d.T<9)w+='<span class="warn">Tread under 9" is tight for residential use.</span>';
+  $('sout').innerHTML=rows.map(([a,b])=>`<span>${a}</span><b>${esc(b)}</b>`).join('')+w;
+  drawStair(d);
+}
+function drawStair(d){
+  const s=$('ssv'),W=s.clientWidth||340,Hp=s.clientHeight||250;
+  const X=d.dog?(d.n1-1)*d.T+d.L:(d.n-1)*d.T,padL=58,padR=d.dog?14:40,padT=22,padB=40;
+  const k=Math.min((W-padL-padR)/X,(Hp-padT-padB)/d.H),bx=padL,by=Hp-padB;
+  const P=(x,y)=>`${(bx+x*k).toFixed(1)},${(by-y*k).toFixed(1)}`;
+  function flight(x0,y0,cnt,dir){
+    const pts=[P(x0,y0)];let x=x0,y=y0;
+    for(let i=0;i<cnt;i++){y+=d.r;pts.push(P(x,y));if(i<cnt-1){x+=dir*d.T;pts.push(P(x,y))}}
+    return {pts,x,y};
+  }
+  let g='';
+  const ink='#e8edf2',acc='#2fb3bb',dim='#f2a63a';
+  if(!d.dog){
+    const f=flight(0,0,d.n,1);
+    g+=`<polygon points="${f.pts.join(' ')} ${P(f.x,0)}" fill="#1f4f63" stroke="${acc}" stroke-width="1.5"/>`;
+    g+=`<line x1="${bx+f.x*k}" y1="${by-d.H*k}" x2="${W-4}" y2="${by-d.H*k}" stroke="${ink}" stroke-width="3"/>`;
+  }else{
+    const f1=flight(0,0,d.n1,1),lx=f1.x,ly=f1.y;
+    g+=`<polygon points="${f1.pts.join(' ')} ${P(lx,0)}" fill="#1f4f63" stroke="${acc}" stroke-width="1.5"/>`;
+    g+=`<rect x="${bx+lx*k}" y="${by-ly*k}" width="${d.L*k}" height="${Math.max(4,5*k)}" fill="#3a7f8c"/>`;
+    const f2=flight(lx,ly,d.n2,-1);
+    g+=`<polyline points="${f2.pts.join(' ')}" fill="none" stroke="#9fd8dc" stroke-width="1.5" stroke-dasharray="5 3"/>`;
+    g+=`<line x1="${bx}" y1="${by-d.H*k}" x2="${bx+f2.x*k}" y2="${by-d.H*k}" stroke="${ink}" stroke-width="3"/>`;
+    g+=`<text x="${bx+(lx+d.L/2)*k}" y="${by-ly*k-8}" fill="#9fd8dc" font-size="12" text-anchor="middle">Landing</text>`;
+    g+=`<text x="${bx+(lx+d.L/2)*k}" y="${by-ly*k+22}" fill="${dim}" font-size="12" text-anchor="middle">${esc(fmtIn(d.L))}</text>`;
+  }
+  g+=`<line x1="0" y1="${by}" x2="${W}" y2="${by}" stroke="${ink}" stroke-width="3"/>`;
+  // height dimension
+  const hx=padL-26;
+  g+=`<line x1="${hx}" y1="${by}" x2="${hx}" y2="${by-d.H*k}" stroke="${dim}"/><line x1="${hx-6}" y1="${by}" x2="${hx+6}" y2="${by}" stroke="${dim}"/><line x1="${hx-6}" y1="${by-d.H*k}" x2="${hx+6}" y2="${by-d.H*k}" stroke="${dim}"/>`;
+  g+=`<text transform="translate(${hx-7},${by-d.H*k/2}) rotate(-90)" fill="${dim}" font-size="13" text-anchor="middle">${esc(fmtLen(d.H))}</text>`;
+  // going dimension
+  const gl=d.dog?(d.n1-1)*d.T:(d.n-1)*d.T,gy=by+20;
+  g+=`<line x1="${bx}" y1="${gy}" x2="${bx+gl*k}" y2="${gy}" stroke="${dim}"/><line x1="${bx}" y1="${gy-6}" x2="${bx}" y2="${gy+6}" stroke="${dim}"/><line x1="${bx+gl*k}" y1="${gy-6}" x2="${bx+gl*k}" y2="${gy+6}" stroke="${dim}"/>`;
+  g+=`<text x="${bx+gl*k/2}" y="${gy+14}" fill="${dim}" font-size="13" text-anchor="middle">${esc(fmtLen(gl))} going</text>`;
+  // riser / tread callouts on first step
+  g+=`<text x="${bx+gl*k-6}" y="${by-8}" fill="${ink}" font-size="12" text-anchor="end">R ${esc(fmtIn(d.r))} · T ${esc(fmtIn(d.T))}</text>`;
+  g+=`<text x="${W-6}" y="16" fill="${ink}" font-size="12" text-anchor="end">${d.n} risers${d.dog?` (${d.n1} + ${d.n2})`:''}</text>`;
+  s.innerHTML=g;
+}
+const sro=new ResizeObserver(()=>{if($('stairs').classList.contains('show'))stairs()});sro.observe($('ssv'));
+['shf','shi','smr','str','sld'].forEach(id=>$(id).addEventListener('input',e=>{if(id!=='str'&&id!=='sld')rOv=null;stairs()}));
+$('srm').onclick=()=>{const d=stairData();if(d){rOv=Math.max(2,d.n-1);stairs()}};
+$('srp').onclick=()=>{const d=stairData();if(d){rOv=d.n+1;stairs()}};
+$('seg').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;sType=b.dataset.t;$('seg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));stairs()};
+$('suse').onclick=()=>{const q=last&&last.p===1?last:(has()&&E.mode==='dim'?val():null);if(!q)return;const t=Math.abs(q.v);$('shf').value=Math.floor(t/12);$('shi').value=+(t%12).toFixed(4);rOv=null;stairs()};
+$('stb').onclick=()=>{$('stairs').classList.add('show');stairs()};
+$('scls').onclick=()=>$('stairs').classList.remove('show');
+$('stairs').onclick=e=>{if(e.target.id==='stairs')$('stairs').classList.remove('show')};
 $('copy').onclick=()=>{const t=$('big').textContent;try{navigator.clipboard.writeText(t).then(()=>flash('Copied'),()=>flash('Copy blocked'))}catch(e){flash('Copy blocked')}};
 function flash(m){const c=$('copy');c.textContent=m;setTimeout(()=>c.textContent='Copy',1100)}
 $('met').onclick=()=>{metric=!metric;save();render()};
@@ -246,7 +398,7 @@ $('hist').onclick=showTape;
 $('tcls').onclick=()=>$('tape').classList.remove('show');
 $('tape').onclick=e=>{if(e.target.id==='tape')$('tape').classList.remove('show')};
 $('tclr').onclick=()=>{tape=[];save();showTape();render()};
-window.__back=()=>{const t=$('tape');if(t.classList.contains('show')){t.classList.remove('show');return true}return false};
+window.__back=()=>{for(const id of ['stairs','tape']){const t=$(id);if(t.classList.contains('show')){t.classList.remove('show');return true}}return false};
 render();
 }
 </script>
