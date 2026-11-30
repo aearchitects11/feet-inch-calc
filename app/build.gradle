@@ -3,11 +3,11 @@ android {
     namespace 'com.aea.feetinch'
     compileSdk 34
     defaultConfig {
-        applicationId 'com.aea.feetinch'
+        applicationId 'com.aea.feetinchcalc'
         minSdk 24
         targetSdk 34
-        versionCode 6
-        versionName '1.5'
+        versionCode 7
+        versionName '1.6'
     }
     signingConfigs {
         debug {
